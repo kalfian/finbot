@@ -7,7 +7,9 @@
 | user_settings | Per-user IANA display/grouping timezone; defaults to Asia/Jakarta |
 | users | Username, role, password hash, forced password change and login lockout |
 | sessions | Revocable user login sessions |
-| app_secrets | Persistent signing material |
+| app_secrets | Persistent signing material and the OIDC client secret |
+| oidc_settings | Single row: SSO enabled flag, issuer, client ID, button label, automatic accounts |
+| user_identities | SSO identities: (issuer, subject) to user, at most one per user and issuer |
 | expenses | User-owned amount, description, category and UTC timestamps |
 | expense_categories | User-owned category names |
 | tags | User-owned tag names, case-insensitively unique per user |

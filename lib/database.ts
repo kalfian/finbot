@@ -71,6 +71,7 @@ export function initializeDatabase(database = openDatabase()): void {
   createTagTables(database);
   createAppSecretsTable(database);
   createSessionsTable(database);
+  createOidcTables(database);
   createIndexes(database);
 }
 
@@ -283,6 +284,29 @@ function createSessionsTable(database: Database.Database): void {
       user_id INTEGER NOT NULL REFERENCES users(id),
       expires_at TEXT NOT NULL,
       created_at TEXT NOT NULL
+    );
+  `);
+}
+
+// The client secret lives in app_secrets ('oidc_client_secret'), never in this settings row.
+function createOidcTables(database: Database.Database): void {
+  database.exec(`
+    CREATE TABLE IF NOT EXISTS oidc_settings (
+      id INTEGER PRIMARY KEY CHECK (id = 1),
+      enabled INTEGER NOT NULL DEFAULT 0 CHECK (enabled IN (0, 1)),
+      issuer TEXT NOT NULL,
+      client_id TEXT NOT NULL,
+      label TEXT NOT NULL,
+      auto_create INTEGER NOT NULL DEFAULT 0 CHECK (auto_create IN (0, 1)),
+      updated_at TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS user_identities (
+      issuer TEXT NOT NULL,
+      subject TEXT NOT NULL,
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      created_at TEXT NOT NULL,
+      PRIMARY KEY (issuer, subject),
+      UNIQUE (user_id, issuer)
     );
   `);
 }

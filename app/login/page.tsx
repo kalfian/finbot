@@ -1,47 +1,46 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
+import { getDatabase } from "@/lib/db";
+import { getOidcSettings, oidcErrorMessage } from "@/lib/oidc";
 import { currentPageUser } from "@/lib/page-auth";
-import { Icon } from "../components/ui-icon";
+import AuthScreen from "./auth-screen";
 import LoginForm from "./login-form";
 
 export const metadata = { title: "Login | Finbot" };
-export default async function LoginPage() {
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+}) {
   const user = await currentPageUser();
   if (user) redirect(user.mustChangePassword ? "/account" : "/");
+  const sso = getOidcSettings(getDatabase());
+  const error = oidcErrorMessage((await searchParams).error);
   return (
-    <main className="auth-screen">
-      <aside className="auth-story">
-        <div className="app-name">
-          <span className="brand-mark">
-            <Icon name="wallet" size={24} />
-          </span>
-          finbot<span className="brand-dot">.</span>
+    <AuthScreen
+      title="Sign in to Finbot"
+      intro="Your expenses, receipts, and integrations stay private to your account."
+    >
+      {error && (
+        <p className="form-message error auth-alert" role="alert">
+          {error}
+        </p>
+      )}
+      {sso.enabled ? (
+        <div className="auth-sso">
+          {/* A plain link: this route sets a cookie and redirects to the provider, so it must never be prefetched. */}
+          <a className="auth-sso-button" href="/api/auth/oidc/start">
+            {sso.label}
+          </a>
+          {error && (
+            <Link className="auth-link" href="/login/backup">
+              Use backup login
+            </Link>
+          )}
         </div>
-        <div className="auth-story-content">
-          <h2>
-            Small moments.
-            <br />A clearer picture.
-          </h2>
-          <p>
-            A coffee, a journey, a little something for yourself. Give everyday
-            spending a place to belong.
-          </p>
-        </div>
-        <small>Your money. Your perspective.</small>
-      </aside>
-      <div className="auth-form-wrap">
-        <section>
-          <p className="eyebrow">WELCOME TO FINBOT</p>
-          <h1>Sign in to Finbot</h1>
-          <p className="muted">
-            Your expenses, receipts, and integrations stay private to your
-            account.
-          </p>
-          <LoginForm />
-          <p className="auth-footnote">
-            A personal space for your expenses. No bank connection required.
-          </p>
-        </section>
-      </div>
-    </main>
+      ) : (
+        <LoginForm />
+      )}
+    </AuthScreen>
   );
 }

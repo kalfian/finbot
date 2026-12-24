@@ -6,7 +6,11 @@ All financial endpoints require a login cookie or Bearer credential. Browser mut
 | --- | --- |
 | Login | POST /api/auth/login with username/password |
 | Change password | PUT /api/auth/password with currentPassword/newPassword |
+| Change username | PUT /api/auth/username with username (login session or JWT, not generated tokens) |
 | Logout | POST /api/auth/logout |
+| SSO sign-in (browser redirects) | GET /api/auth/oidc/start, GET /api/auth/oidc/callback |
+| Connect/disconnect SSO (browser session) | POST /api/auth/oidc/link with currentPassword; DELETE /api/auth/oidc/link |
+| Administrator SSO settings (browser session) | GET/PUT /api/admin/oidc |
 | List/create expenses | GET/POST /api/v1/expenses |
 | Update/delete expense | PATCH/DELETE /api/v1/expenses/:id |
 | List/attach proofs | GET/POST /api/v1/expenses/:id/proofs |

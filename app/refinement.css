@@ -665,3 +665,58 @@ h1, .dialog-heading h2, .state strong { font-weight: 700; }
 @media (max-width: 480px) {
   .proof-dialog[open] { width: calc(100vw - 16px); height: calc(100dvh - 16px); padding: 12px; }
 }
+
+/* Sign-in methods: SSO on the login page, Account cards and Admin settings. */
+.auth-alert { margin: 28px 0 0; }
+.auth-sso { display: grid; gap: 12px; margin-top: 32px; }
+.auth-alert + .auth-sso, .auth-alert + form { margin-top: 20px; }
+.auth-sso-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 11px 18px;
+  border-radius: 12px;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  transition: filter 0.16s, transform 0.16s;
+}
+[data-theme="dark"] .auth-sso-button { color: #152953; }
+.auth-sso-button:hover { filter: brightness(0.95); }
+.auth-sso-button:active { transform: translateY(1px); }
+.auth-link, .account-settings-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  color: var(--accent);
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-underline-offset: 4px;
+}
+.auth-sso .auth-link { justify-self: center; }
+form + .auth-link { margin-top: 12px; }
+.legacy-surface .settings-notice { margin-top: 24px; font-size: 13px; }
+.legacy-surface .outline-button, .legacy-surface .outline-danger-button {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  color: var(--text);
+  background: var(--paper);
+  font-size: 13px;
+  font-weight: 650;
+}
+.legacy-surface .outline-button:hover:not(:disabled) { background: var(--accent-soft); }
+.legacy-surface .outline-danger-button { border-color: currentColor; color: var(--danger); }
+.legacy-surface .copy-row { display: flex; gap: 8px; }
+.legacy-surface .copy-row input { flex: 1; min-width: 0; background: var(--bg); }
+.legacy-surface .copy-status:empty { margin: 0; }
+.legacy-surface .check-field { display: flex; align-items: flex-start; gap: 12px; margin-top: 24px; }
+.legacy-surface .check-field input { flex: none; width: 20px; height: 20px; min-height: 0; margin: 2px 0 0; padding: 0; accent-color: var(--accent); }
+.legacy-surface .check-field label { display: block; min-height: 24px; font-size: 13px; line-height: 24px; cursor: pointer; }
+.legacy-surface .check-field .hint { margin-top: 2px; }
+.legacy-surface .check-field + .form-message { margin-top: 24px; }

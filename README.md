@@ -32,7 +32,7 @@ npm run dev -- --hostname 127.0.0.1
 
 Open localhost:3000. A fresh database creates `admin` with temporary password `123456`; changing it is mandatory before accessing financial records. New passwords require 8-128 characters including a letter and a number. Administrators can create other accounts from Users.
 
-`DATABASE_PATH` defaults to `data/financial-tracker.db`. Text proofs live in the database and photo/PDF proof files live in the private `proofs/` directory beside it, so back up both together. Set optional `PUBLIC_BASE_URL` (e.g. `https://finbot.example`) so MCP upload links use the public origin; otherwise it is derived from the request's `X-Forwarded-*`/`Host` headers. Session signing material is generated and retained in the database; no session-secret environment variable is required. Keep the service private unless HTTPS and network access controls are configured.
+`DATABASE_PATH` defaults to `data/financial-tracker.db`. Text proofs live in the database and photo/PDF proof files live in the private `proofs/` directory beside it, so back up both together. Set optional `PUBLIC_BASE_URL` (e.g. `https://finbot.example`) so MCP upload links use the public origin; otherwise it is derived from the request's `X-Forwarded-*`/`Host` headers. Session signing material is generated and retained in the database; no session-secret environment variable is required. Optional OIDC single sign-on is configured by an administrator at `/admin/settings`; password login stays at `/login/backup` (see [security](docs/auth-and-security.md)). Keep the service private unless HTTPS and network access controls are configured.
 
 ```bash
 npm run build

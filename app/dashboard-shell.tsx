@@ -179,6 +179,15 @@ export default function DashboardShell({
               Users
             </Link>
           )}
+          {user.role === "admin" && (
+            <Link
+              href="/admin/settings"
+              aria-current={pathname === "/admin/settings" ? "page" : undefined}
+            >
+              <Icon name="shield" />
+              Admin settings
+            </Link>
+          )}
         </nav>
         <div className="rail-note">
           <p className="eyebrow">YOUR TIME, YOUR TOTALS</p>
@@ -230,6 +239,14 @@ export default function DashboardShell({
         <p className="muted">
           Signed in as {user.username}. Manage your account password.
         </p>
+        <Link
+          className="account-settings-link"
+          href="/account"
+          onClick={closeSettings}
+        >
+          Username and sign-in settings
+          <Icon name="arrow" size={16} />
+        </Link>
         <div className="settings-tabs" aria-label="Account settings">
           <button
             type="button"

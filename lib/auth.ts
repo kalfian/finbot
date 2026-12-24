@@ -37,6 +37,9 @@ function toUser(row: UserRow): AuthUser {
   };
 }
 
+/** Stored for accounts created through SSO: verifyPassword never accepts it. */
+export const NO_PASSWORD = "sso-only";
+
 export function hashPassword(password: string): string {
   const salt = randomBytes(16);
   const hash = scryptSync(password, salt, 64);
@@ -79,6 +82,12 @@ export function createUserRepository(database: Database.Database) {
     WHERE id = ?
   `);
 
+  const rename = database.prepare("UPDATE users SET username = ? WHERE id = ?");
+  const insertSso = database.prepare(`
+    INSERT INTO users (username, role, password_hash, must_change_password, created_at)
+    VALUES (?, 'user', ?, 0, ?)
+  `);
+
   return {
     findById(id: number): AuthUser | null {
       const row = byId.get(id) as UserRow | undefined;
@@ -104,6 +113,36 @@ export function createUserRepository(database: Database.Database) {
         if (error instanceof Error && error.message.includes("UNIQUE")) throw new Error("Username is already in use.");
         throw error;
       }
+    },
+    /** Creates a standard account that can only sign in through SSO; a taken username gets a numeric suffix. */
+    createSso(preferred: string): AuthUser {
+      let base = preferred.trim().replace(/[^a-zA-Z0-9._-]+/g, "-").slice(0, 32);
+      if (base.length < 3) base = `user-${base}`.replace(/-$/, "");
+      return database.transaction(() => {
+        let username = base;
+        for (let suffix = 2; byUsername.get(username); suffix += 1) username = `${base}-${suffix}`;
+        const result = insertSso.run(username, NO_PASSWORD, new Date().toISOString());
+        const user = toUser(byId.get(result.lastInsertRowid) as UserRow);
+        seedDefaultCategories(database, user.id);
+        return user;
+      })();
+    },
+    hasPassword(id: number): boolean {
+      const row = byId.get(id) as UserRow | undefined;
+      return !!row && row.password_hash !== NO_PASSWORD;
+    },
+    /** Uniqueness is case-insensitive and enforced by the users_username_unique index. */
+    changeUsername(id: number, username: string): AuthUser {
+      const normalized = username.trim();
+      const usernameError = validateUsername(normalized);
+      if (usernameError) throw new Error(usernameError);
+      try {
+        rename.run(normalized, id);
+      } catch (error) {
+        if (error instanceof Error && error.message.includes("UNIQUE")) throw new Error("Username is already in use.");
+        throw error;
+      }
+      return toUser(byId.get(id) as UserRow);
     },
     authenticate(username: string, password: string): AuthUser | null {
       const row = byUsername.get(username.trim()) as UserRow | undefined;
@@ -232,7 +271,9 @@ export function sessionToken(request: Request): string | null {
   const cookie = request.headers.get("cookie") ?? "";
   for (const part of cookie.split(";")) {
     const [name, ...value] = part.trim().split("=");
-    if (name === SESSION_COOKIE) return decodeURIComponent(value.join("="));
+    if (name === SESSION_COOKIE) {
+      try { return decodeURIComponent(value.join("=")); } catch { return null; }
+    }
   }
   return null;
 }
