@@ -95,7 +95,7 @@ try {
   });
   assert.equal(mcp.status, 200);
   const toolNames = (await mcp.json()).result.tools.map((tool) => tool.name);
-  assert.equal(toolNames.length, 18);
+  assert.equal(toolNames.length, 23);
   for (const name of ["get_settings", "set_timezone", "usage_summary"]) assert.ok(toolNames.includes(name));
   const settingsResponse = await fetch(`${base}/api/v1/settings`, {
     method: "PUT", headers: { ...authorization, "Content-Type": "application/json" },
