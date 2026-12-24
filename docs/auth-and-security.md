@@ -10,7 +10,7 @@ Every user can change their username from Account. Usernames contain 3-40 letter
 
 ## Single sign-on (OIDC)
 
-Administrators configure one OpenID Connect provider at `/admin/settings`: issuer, client ID, client secret, button label. Register `<public origin>/api/auth/oidc/callback` as the redirect URI and set `PUBLIC_BASE_URL` so that origin is fixed. Enabling runs discovery first and fails if the provider is unreachable or reports another issuer. The provider must sign ID tokens with an asymmetric key (RS/PS/ES/EdDSA; in Authentik, select a signing key). The issuer and its endpoints must use HTTPS, except on loopback.
+Administrators configure one OpenID Connect provider at `/admin/settings`: issuer, client ID, client secret, button label. Register `<public origin>/api/auth/oidc/callback` as the redirect URI and set `PUBLIC_BASE_URL` so that origin is fixed. Create a confidential client with only the Authorization Code grant (`authorization_code`) and the scopes `openid profile email`; refresh token, implicit, client credentials, password and device code grants are not used. Enabling runs discovery first and fails if the provider is unreachable or reports another issuer. The provider must sign ID tokens with an asymmetric key (RS/PS/ES/EdDSA; in Authentik, select a signing key). The issuer and its endpoints must use HTTPS, except on loopback.
 
 While SSO is enabled `/login` shows only the SSO button. **`/login/backup` always offers the username/password form**, so a broken provider cannot lock anyone out; `POST /api/auth/login` also stays available for non-browser clients. The backup page is not an extra access control: the usual password rules and lockout apply.
 
